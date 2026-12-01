@@ -13,9 +13,9 @@ class SalonSeeder extends Seeder
     public function run(): void
     {
         $staff = collect([
-            ['name' => 'Sofia Ricci', 'role' => 'Hair stylist', 'initials' => 'SR', 'color' => '#b88973'],
-            ['name' => 'Marco Bianchi', 'role' => 'Barber', 'initials' => 'MB', 'color' => '#526b61'],
-            ['name' => 'Elena Conti', 'role' => 'Color specialist', 'initials' => 'EC', 'color' => '#a08aa8'],
+            ['name' => 'Alice', 'role' => 'Hair stylist', 'initials' => 'AL', 'color' => '#b88973'],
+            ['name' => 'Patrizio', 'role' => 'Barber', 'initials' => 'PA', 'color' => '#526b61'],
+            ['name' => 'Amira', 'role' => 'Color specialist', 'initials' => 'AM', 'color' => '#a08aa8', 'performs_all_services' => false],
         ]);
         $staff = $staff->map(fn (array $item) => Staff::create($item));
 
@@ -28,31 +28,29 @@ class SalonSeeder extends Seeder
         ]);
         $customers = $customers->map(fn (array $item) => Customer::create($item));
 
-        $services = collect([
-            ['name' => 'Taglio donna', 'duration' => 45, 'price' => 38, 'category' => 'Taglio'],
-            ['name' => 'Colore completo', 'duration' => 120, 'price' => 85, 'category' => 'Colore'],
-            ['name' => 'Piega', 'duration' => 30, 'price' => 22, 'category' => 'Styling'],
-            ['name' => 'Taglio uomo', 'duration' => 30, 'price' => 25, 'category' => 'Taglio'],
-            ['name' => 'Balayage', 'duration' => 150, 'price' => 110, 'category' => 'Colore'],
-            ['name' => 'Trattamento nutriente', 'duration' => 40, 'price' => 30, 'category' => 'Trattamenti'],
-        ]);
-        $services = $services->map(fn (array $item) => Service::create($item));
+        $this->call(ServiceCatalogSeeder::class);
+        $services = Service::all()->keyBy('name');
+
+        // Amira esegue solo colore e piega.
+        $staff[2]->services()->sync(
+            $services->whereIn('name', ['Colore', 'Colore intero', 'Piega'])->pluck('id')
+        );
 
         $slots = [
-            [0, 0, 0, '09:00', 'Completato'],
-            [1, 2, 1, '09:45', 'Completato'],
-            [2, 1, 3, '10:30', 'Confermato'],
-            [3, 0, 2, '11:15', 'Confermato'],
-            [4, 2, 4, '12:30', 'Confermato'],
-            [1, 0, 5, '14:00', 'Confermato'],
-            [0, 1, 2, '15:30', 'In attesa'],
+            [0, 0, 'Taglio', '09:00', 'Completato'],
+            [1, 2, 'Colore intero', '09:45', 'Completato'],
+            [2, 1, 'Taglio', '10:30', 'Confermato'],
+            [3, 0, 'Piega', '11:15', 'Confermato'],
+            [4, 0, 'Colpi di sole', '12:30', 'Confermato'],
+            [1, 0, 'Maschera elisir', '14:00', 'Confermato'],
+            [0, 1, 'Piega', '15:30', 'In attesa'],
         ];
 
-        foreach ($slots as [$customerIndex, $staffIndex, $serviceIndex, $time, $status]) {
+        foreach ($slots as [$customerIndex, $staffIndex, $serviceName, $time, $status]) {
             Appointment::create([
                 'customer_id' => $customers[$customerIndex]->id,
                 'staff_id' => $staff[$staffIndex]->id,
-                'service_id' => $services[$serviceIndex]->id,
+                'service_id' => $services[$serviceName]->id,
                 'date' => now()->toDateString(),
                 'time' => $time,
                 'status' => $status,
