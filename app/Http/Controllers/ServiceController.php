@@ -9,7 +9,7 @@ class ServiceController extends Controller
 {
     public function index()
     {
-        $services = Service::orderBy('category')->orderBy('price')->orderBy('name')->get();
+        $services = Service::inMenuOrder()->orderBy('price')->orderBy('name')->get();
         $staff = Staff::with('services')->orderBy('name')->get();
 
         return view('services.index', [

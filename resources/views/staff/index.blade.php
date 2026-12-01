@@ -19,16 +19,10 @@
                     @if($person->performs_all_services)
                         <details class="all-services">
                             <summary class="chip chip-toggle">Tutti i servizi ({{ $allServices->count() }})</summary>
-                            <div class="chip-list">
-                                @foreach($allServices as $service)
-                                    <span class="chip">{{ $service->name }}</span>
-                                @endforeach
-                            </div>
+                            @include('staff._service-list', ['services' => $allServices])
                         </details>
                     @else
-                        @foreach($person->services->sortBy('name') as $service)
-                            <span class="chip">{{ $service->name }}</span>
-                        @endforeach
+                        @include('staff._service-list', ['services' => $person->services->sortBy('name')])
                     @endif
                 </div>
                 <dl class="staff-stats">

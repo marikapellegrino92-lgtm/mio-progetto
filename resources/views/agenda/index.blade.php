@@ -1,5 +1,6 @@
 @php
-    $hourHeight = 72; // px per ora: 18px ogni 15 minuti
+    $hourHeight = 120; // px per ora: 30px ogni 15 minuti, così anche i servizi brevi si leggono
+    $minimumBlockHeight = 26; // altezza minima di un blocco (servizi da 10 minuti)
     $gridHeight = ($endHour - $startHour) * $hourHeight;
     $minutesFromStart = fn (string $time) => \Carbon\Carbon::parse($time)->secondsSinceMidnight() / 60 - $startHour * 60;
     $nowOffset = $date->isToday() ? (now()->secondsSinceMidnight() / 60 - $startHour * 60) / 60 * $hourHeight : null;
@@ -58,14 +59,22 @@
                         @php
                             $start = \Carbon\Carbon::parse($appointment->time);
                             $end = $start->copy()->addMinutes($appointment->service->duration);
+                            $blockHeight = max($appointment->service->duration / 60 * $hourHeight, $minimumBlockHeight);
+                            $isCompact = $blockHeight < 48; // sotto i ~25 minuti: una sola riga
                         @endphp
                         <a href="{{ route('customers.show', $appointment->customer) }}"
-                           class="agenda-event status-{{ Str::slug($appointment->status) }}"
-                           style="top: {{ $minutesFromStart($appointment->time) / 60 * $hourHeight }}px; height: {{ max($appointment->service->duration / 60 * $hourHeight, 24) }}px; --staff-color: {{ $person->color }}"
+                           @class(['agenda-event', 'status-'.Str::slug($appointment->status), 'is-compact' => $isCompact])
+                           style="top: {{ $minutesFromStart($appointment->time) / 60 * $hourHeight }}px; height: {{ $blockHeight - 2 }}px; --staff-color: {{ $person->color }}"
                            title="{{ $appointment->customer->name }} · {{ $appointment->service->name }} · {{ $start->format('H:i') }}–{{ $end->format('H:i') }} · {{ $appointment->status }}">
-                            <strong>{{ $appointment->customer->name }}</strong>
-                            <span>{{ $start->format('H:i') }}–{{ $end->format('H:i') }} · {{ $appointment->service->name }}</span>
-                            <em>{{ $appointment->status }}</em>
+                            @if($isCompact)
+                                <span class="agenda-event-line"><b>{{ $start->format('H:i') }}</b> {{ $appointment->customer->name }} · {{ $appointment->service->name }}</span>
+                            @else
+                                <span class="agenda-event-top">
+                                    <strong>{{ $appointment->customer->name }}</strong>
+                                    <em>{{ $appointment->status }}</em>
+                                </span>
+                                <span class="agenda-event-line">{{ $start->format('H:i') }}–{{ $end->format('H:i') }} · {{ $appointment->service->name }}</span>
+                            @endif
                         </a>
                     @endforeach
 

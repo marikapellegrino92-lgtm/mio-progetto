@@ -14,7 +14,12 @@ class Customer extends Model
     /** @use HasFactory<CustomerFactory> */
     use HasFactory, SoftDeletes;
 
-    protected $fillable = ['name', 'phone', 'email', 'avatar_color'];
+    protected $fillable = ['name', 'phone', 'email', 'avatar_color', 'privacy_accepted_at'];
+
+    protected function casts(): array
+    {
+        return ['privacy_accepted_at' => 'datetime'];
+    }
 
     public function appointments(): HasMany
     {

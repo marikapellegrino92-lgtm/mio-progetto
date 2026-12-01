@@ -12,6 +12,37 @@
 
     <x-toast />
 
+    @if($onlineBookings->isNotEmpty())
+        <article class="panel online-requests">
+            <div class="panel-header">
+                <div><p class="eyebrow">Prenotazioni online · ultimi 7 giorni</p><h2>Nuove prenotazioni online</h2></div>
+                <span class="count">{{ $onlineBookings->count() }}</span>
+            </div>
+            <ul class="request-list">
+                @foreach($onlineBookings as $requestAppointments)
+                    @php $request = $requestAppointments->first(); @endphp
+                    <li>
+                        <span class="mini-avatar" style="background: {{ $request->customer->avatar_color }}">{{ $request->customer->initials }}</span>
+                        <div class="request-info">
+                            <strong><a href="{{ route('customers.show', $request->customer) }}">{{ $request->customer->name }}</a></strong>
+                            <span>{{ ucfirst($request->date->translatedFormat('D j M')) }} dalle {{ $request->startsAt()->format('H:i') }} alle {{ $requestAppointments->last()->endsAt()->format('H:i') }} · {{ $request->staff->name }}</span>
+                            <span>{{ $requestAppointments->pluck('service.name')->join(', ', ' e ') }}</span>
+                            <span><a href="tel:{{ $request->customer->phone }}">{{ $request->customer->phone }}</a>{{ $request->customer->email ? ' · '.$request->customer->email : '' }}</span>
+                        </div>
+                        <div class="request-actions">
+                            <span class="booked-at">prenotato {{ $request->created_at->diffForHumans() }}</span>
+                            <form method="POST" action="{{ route('online-bookings.cancel', $request) }}" data-confirm="Annullare la prenotazione di {{ $request->customer->name }}? L'appuntamento verrà eliminato e l'orario tornerà libero.">
+                                @csrf
+                                @method('DELETE')
+                                <button class="pay-button" type="submit">Annulla</button>
+                            </form>
+                        </div>
+                    </li>
+                @endforeach
+            </ul>
+        </article>
+    @endif
+
     <section class="stats-grid">
         <article class="stat-card">
             <div class="stat-icon peach">€</div>

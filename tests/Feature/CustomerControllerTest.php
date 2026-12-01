@@ -164,7 +164,7 @@ class CustomerControllerTest extends TestCase
         $this->post(route('appointments.store'), [
             'customer_id' => $customer->id,
             'staff_id' => Staff::factory()->create()->id,
-            'service_id' => Service::factory()->create()->id,
+            'service_ids' => [Service::factory()->create()->id],
             'date' => today()->toDateString(),
             'time' => '10:00',
         ])->assertSessionHasErrors('customer_id');

@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Carbon\Carbon;
 use Database\Factories\StaffFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -36,5 +37,17 @@ class Staff extends Model
     public function canPerform(Service $service): bool
     {
         return $this->performs_all_services || $this->services->contains($service);
+    }
+
+    /**
+     * Il primo appuntamento di questa persona che si sovrappone all'intervallo, se c'è.
+     */
+    public function conflictingAppointment(Carbon $start, Carbon $end): ?Appointment
+    {
+        return $this->appointments()
+            ->with('service')
+            ->whereDate('date', $start)
+            ->get()
+            ->first(fn (Appointment $appointment) => $appointment->overlaps($start, $end));
     }
 }

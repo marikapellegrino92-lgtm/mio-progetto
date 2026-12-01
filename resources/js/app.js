@@ -1,28 +1,74 @@
 const modal = document.querySelector('#modal');
 const closeModal = document.querySelector('#closeModal');
 const staffSelect = document.querySelector('#staffSelect');
-const serviceSelect = document.querySelector('#serviceSelect');
+const modalServices = document.querySelector('#modalServices');
 const dateInput = document.querySelector('#dateInput');
 const timeInput = document.querySelector('#timeInput');
 
+const serviceSelects = () => [...(modalServices?.querySelectorAll('.modal-service-select') ?? [])];
+
+// Durata totale dei servizi scelti e orario di fine.
+const updateServicesTotal = () => {
+    const total = document.querySelector('#modalServicesTotal');
+    if (!total) return;
+
+    const chosen = serviceSelects().filter((select) => select.value !== '');
+    const minutes = chosen.reduce((sum, select) => sum + Number(select.selectedOptions[0].dataset.duration), 0);
+
+    total.hidden = chosen.length < 2;
+    if (total.hidden) return;
+
+    let endText = '';
+    if (timeInput?.value) {
+        const [hours, mins] = timeInput.value.split(':').map(Number);
+        const end = hours * 60 + mins + minutes;
+        endText = ` · fine alle ${String(Math.floor(end / 60) % 24).padStart(2, '0')}:${String(end % 60).padStart(2, '0')}`;
+    }
+    total.textContent = `${chosen.length} servizi · ${minutes} min in tutto${endText}`;
+};
+
 // Nel modulo appuntamento mostra solo i servizi che il collaboratore scelto può eseguire.
 const filterServicesForStaff = () => {
-    if (!staffSelect || !serviceSelect) return;
+    if (!staffSelect) return;
 
     const allowed = staffSelect.selectedOptions[0]?.dataset.services ?? 'all';
     const allowedIds = allowed === 'all' ? null : allowed.split(',').filter(Boolean);
 
-    for (const option of serviceSelect.options) {
-        if (option.value === '') continue;
-        const isAllowed = allowedIds === null || allowedIds.includes(option.value);
-        option.hidden = !isAllowed;
-        option.disabled = !isAllowed;
+    for (const select of serviceSelects()) {
+        for (const option of select.options) {
+            if (option.value === '') continue;
+            const isAllowed = allowedIds === null || allowedIds.includes(option.value);
+            option.hidden = !isAllowed;
+            option.disabled = !isAllowed;
+        }
+
+        if (select.selectedOptions[0]?.disabled) {
+            select.value = '';
+        }
     }
 
-    if (serviceSelect.selectedOptions[0]?.disabled) {
-        serviceSelect.value = '';
-    }
+    updateServicesTotal();
 };
+
+// Aggiungi / togli servizi nel modulo appuntamento.
+document.querySelector('#addModalService')?.addEventListener('click', (event) => {
+    const template = document.querySelector('#modalServiceTemplate');
+    const row = template.content.firstElementChild.cloneNode(true);
+    event.currentTarget.before(row);
+    filterServicesForStaff();
+    row.querySelector('select').focus();
+});
+
+modalServices?.addEventListener('click', (event) => {
+    const removeButton = event.target.closest('[data-remove-modal-service]');
+    if (!removeButton) return;
+
+    removeButton.closest('.service-row').remove();
+    updateServicesTotal();
+});
+
+modalServices?.addEventListener('change', updateServicesTotal);
+timeInput?.addEventListener('change', updateServicesTotal);
 
 const setModalOpen = (isOpen) => {
     modal?.classList.toggle('open', isOpen);
@@ -63,3 +109,27 @@ document.querySelectorAll('form[data-confirm]').forEach((form) => {
         }
     });
 });
+
+// Prenotazione online: aggiungi o togli servizi.
+const servicePicker = document.querySelector('#servicePicker');
+
+if (servicePicker) {
+    const form = servicePicker.closest('form');
+    const template = document.querySelector('#serviceRowTemplate');
+
+    document.querySelector('#addService')?.addEventListener('click', (event) => {
+        const row = template.content.firstElementChild.cloneNode(true);
+        event.currentTarget.before(row);
+        row.querySelector('select').focus();
+    });
+
+    servicePicker.addEventListener('click', (event) => {
+        const removeButton = event.target.closest('[data-remove-service]');
+        if (!removeButton) return;
+
+        const row = removeButton.closest('.service-row');
+        const hadValue = row.querySelector('select').value !== '';
+        row.remove();
+        if (hadValue) form.submit();
+    });
+}

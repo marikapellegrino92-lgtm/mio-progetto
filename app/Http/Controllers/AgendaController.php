@@ -11,11 +11,6 @@ use Illuminate\Http\Request;
 
 class AgendaController extends Controller
 {
-    /** Orario di apertura mostrato di default in agenda. */
-    private const OPENING_HOUR = 9;
-
-    private const CLOSING_HOUR = 19;
-
     public function index(Request $request)
     {
         $request->validate(['date' => ['nullable', 'date_format:Y-m-d']]);
@@ -33,14 +28,17 @@ class AgendaController extends Controller
             (Carbon::parse($appointment->time)->secondsSinceMidnight() / 60 + $appointment->service->duration) / 60
         ));
 
+        $openingHour = config('salon.opening_hour');
+        $closingHour = config('salon.closing_hour');
+
         return view('agenda.index', [
             'date' => $date,
-            'startHour' => min(self::OPENING_HOUR, $earliestHour ?? self::OPENING_HOUR),
-            'endHour' => min(24, max(self::CLOSING_HOUR, $latestEndHour ?? self::CLOSING_HOUR)),
+            'startHour' => min($openingHour, $earliestHour ?? $openingHour),
+            'endHour' => min(24, max($closingHour, $latestEndHour ?? $closingHour)),
             'staff' => Staff::with('services')->orderBy('name')->get(),
             'appointmentsByStaff' => $appointments->groupBy('staff_id'),
             'customers' => Customer::orderBy('name')->get(),
-            'services' => Service::orderBy('category')->orderBy('name')->get(),
+            'services' => Service::inMenuOrder()->orderBy('name')->get(),
         ]);
     }
 }

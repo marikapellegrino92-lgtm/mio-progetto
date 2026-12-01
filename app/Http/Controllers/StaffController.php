@@ -20,7 +20,7 @@ class StaffController extends Controller
 
         return view('staff.index', [
             'staff' => $staff,
-            'allServices' => Service::orderBy('category')->orderBy('name')->get(),
+            'allServices' => Service::inMenuOrder()->orderBy('name')->get(),
         ]);
     }
 }

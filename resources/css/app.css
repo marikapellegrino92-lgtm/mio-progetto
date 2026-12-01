@@ -241,3 +241,101 @@ a.primary-button, a.secondary-button { display: inline-flex; align-items: center
 .service-categories .data-table th:nth-child(1) { width: 40%; }
 .service-categories .data-table th:nth-child(2) { width: 14%; }
 .service-categories .data-table th:nth-child(3) { width: 18%; }
+
+/* Agenda: blocchi leggibili, righe una sotto l'altra senza sovrapporsi */
+.agenda-event { justify-content: flex-start; gap: 3px; padding: 7px 10px; margin-top: 1px; }
+.agenda-event > * { flex-shrink: 0; min-width: 0; }
+.agenda-event-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.agenda-event-top strong { min-width: 0; font-size: 12.5px; line-height: 1.3; }
+.agenda-event-top em { flex-shrink: 0; margin: 0; }
+.agenda-event-line { display: block; color: #85887f; font-size: 11px; line-height: 1.35; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.agenda-event.is-compact { flex-direction: row; align-items: center; padding: 0 10px; }
+.agenda-event.is-compact .agenda-event-line { color: var(--ink); font-size: 11px; }
+.agenda-event.is-compact .agenda-event-line b { margin-right: 4px; color: #85887f; font-weight: 600; }
+.agenda-event:hover, .agenda-event:focus-visible { z-index: 4; }
+.service-list { width: 100%; margin: 4px 0 0; padding: 0; list-style: none; }
+.all-services .service-list { margin-top: 10px; }
+.service-list li { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; padding: 6px 0; border-bottom: 1px solid #f0f0eb; font-size: 12px; }
+.service-list li:last-child { border-bottom: 0; }
+.service-list-name { color: var(--ink); }
+.service-list-meta { flex-shrink: 0; color: #8d9089; font-size: 11px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+/* Richieste online in dashboard */
+.online-requests { margin-bottom: 14px; border-color: #e6d9c8; }
+.request-list { margin: 0; padding: 6px 18px; list-style: none; }
+.request-list li { display: grid; grid-template-columns: 28px 1fr auto; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 1px solid #efefeb; }
+.request-list li:last-child { border-bottom: 0; }
+.request-info strong, .request-info span { display: block; }
+.request-info strong { font-size: 13px; }.request-info a { color: inherit; text-decoration: none; }
+.request-info span { margin-top: 3px; color: #85887f; font-size: 11px; }
+.request-actions { display: flex; gap: 8px; }.request-actions form { margin: 0; }
+.request-actions .primary-button { padding: 8px 14px; }
+
+/* Pagina pubblica di prenotazione */
+.public-body { background: #f5f5f1; }
+.public-header { display: flex; justify-content: center; padding: 28px 16px 8px; }
+.public-header .brand { padding: 0; }
+.public-main { width: min(640px, 100%); margin: 0 auto; padding: 8px 16px 48px; }
+.booking-intro { margin: 18px 0 22px; text-align: center; }
+.booking-intro h1 { margin: 0; font-family: Georgia, serif; font-size: 28px; font-weight: 500; }
+.booking-intro p:last-child { margin: 8px 0 0; color: var(--muted); font-size: 13px; }
+.booking-step { display: grid; gap: 16px; margin-bottom: 14px; padding: 22px; }
+.booking-step h2 { display: flex; align-items: center; gap: 10px; margin: 4px 0 0; font-family: Georgia, serif; font-size: 18px; font-weight: 500; }
+.step-number { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: #3f4540; color: white; font-family: "Instrument Sans", sans-serif; font-size: 12px; font-weight: 700; }
+.booking-step label { display: grid; gap: 7px; color: #777; font-size: 12px; }
+.booking-step label small { color: #aaa; }
+.booking-step input:not([type="radio"]):not([type="checkbox"]), .booking-step select { width: 100%; height: 44px; padding: 0 10px; border: 1px solid #e3e3de; border-radius: 8px; background: white; color: #333; font-size: 14px; }
+.booking-step select:disabled { background: #f4f4f0; color: #aaa; }
+.booking-notice { margin: 0; padding: 12px 14px; border-radius: 8px; background: #f5eee5; color: #8a6a4e; font-size: 13px; }
+.slot-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); gap: 8px; }
+.slot { position: relative; display: block !important; }
+.slot input { position: absolute; opacity: 0; }
+.slot span { display: block; padding: 11px 0; border: 1px solid #dcdfd8; border-radius: 8px; background: white; color: var(--ink); font-size: 13px; font-weight: 600; text-align: center; cursor: pointer; font-variant-numeric: tabular-nums; }
+.slot span:hover { border-color: var(--sage); }
+.slot input:checked + span { border-color: #3f4540; background: #3f4540; color: white; }
+.slot input:focus-visible + span { outline: 2px solid var(--sage); outline-offset: 2px; }
+.checkbox { display: flex !important; align-items: flex-start; gap: 10px; color: #6f716c !important; font-size: 12px; line-height: 1.5; }
+.checkbox input { margin-top: 3px; flex-shrink: 0; }
+.booking-summary { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-top: 16px; border-top: 1px solid var(--line); color: #6f716c; font-size: 12px; }
+.booking-summary .primary-button { flex-shrink: 0; padding: 13px 20px; font-size: 13px; }
+.booking-thanks { justify-items: center; text-align: center; }
+.booking-thanks h1 { margin: 0; font-family: Georgia, serif; font-size: 26px; font-weight: 500; }
+.booking-thanks p { margin: 0; color: var(--muted); font-size: 13px; }
+.thanks-mark { display: grid; place-items: center; width: 52px; height: 52px; border-radius: 50%; background: #dde5df; color: #4f6656; font-size: 22px; }
+.booking-recap { display: grid; gap: 8px; width: 100%; margin: 6px 0; padding: 14px; border-radius: 8px; background: #f6f7f3; text-align: left; }
+.booking-recap div { display: flex; justify-content: space-between; gap: 12px; font-size: 13px; }
+.booking-recap dt { color: #9a9c96; }.booking-recap dd { margin: 0; font-weight: 600; }
+.booking-thanks .secondary-button { width: auto; padding: 11px 18px; font-size: 12px; text-decoration: none; }
+@media (max-width: 760px) { .booking-summary { flex-direction: column; align-items: stretch; } .request-list li { grid-template-columns: 28px 1fr; } .request-actions { grid-column: 1 / -1; justify-content: flex-end; } }
+
+/* Prenotazione: più servizi */
+.service-picker { display: grid; gap: 8px; }
+.field-label { color: #777; font-size: 12px; }
+.service-row { display: flex; gap: 8px; }
+.service-row select { flex: 1; }
+.remove-service { flex-shrink: 0; width: 44px; border: 1px solid #e3e3de; border-radius: 8px; background: white; color: #9a9c96; font-size: 13px; }
+.remove-service:hover { border-color: #c9a08f; color: #a35f4b; }
+.add-service { justify-self: start; padding: 9px 14px; border: 1px dashed #c3cec6; border-radius: 8px; background: transparent; color: var(--sage); font-size: 12px; font-weight: 700; }
+.add-service:hover { border-style: solid; background: #f1f4f0; }
+.services-total { margin: 2px 0 0; color: #6f716c; font-size: 12px; }
+.modal-services { display: grid; gap: 7px; }
+.modal-services .field-label { font-size: 11px; }
+.modal-services select { width: 100%; height: 42px; border: 1px solid #e3e3de; border-radius: 7px; background: white; padding: 0 10px; color: #333; }
+.modal-services .remove-service { width: 42px; }
+.modal-services .add-service { padding: 7px 12px; font-size: 11px; }
+.modal-services .services-total { margin: 0; font-size: 11px; }
+.modal { max-height: calc(100vh - 40px); overflow-y: auto; }
+
+/* Prenotazione: pacchetti in evidenza */
+.package-picks { display: grid; gap: 8px; }
+.package-pick { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 2px 12px; padding: 14px 16px; border: 1px solid #d9cbb8; border-radius: 10px; background: #fbf6f0; color: var(--ink); text-decoration: none; }
+.package-pick:hover { border-color: #b88973; }
+.package-pick strong { font-size: 14px; }
+.package-pick span { grid-column: 1; color: #85887f; font-size: 12px; }
+.package-pick em { grid-column: 2; grid-row: 1 / span 2; padding: 7px 12px; border-radius: 7px; background: #3f4540; color: white; font-size: 11px; font-style: normal; font-weight: 700; }
+.package-pick.is-chosen { border-color: #3f4540; background: #f3f5f1; }
+.package-pick.is-chosen em { background: var(--sage); }
+.package-or { margin-top: 4px; color: #a0a29b; font-size: 11px; text-align: center; }
+.request-actions { align-items: center; }
+.booked-at { color: #a0a29b; font-size: 10px; white-space: nowrap; }
+.online-requests { border-color: var(--line); }

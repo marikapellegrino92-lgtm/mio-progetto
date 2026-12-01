@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Database\Factories\ServiceFactory;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -26,6 +27,18 @@ class Service extends Model
     protected function casts(): array
     {
         return ['price' => 'decimal:2'];
+    }
+
+    /** Categoria dei servizi combinati, mostrata per prima nei menu. */
+    public const CATEGORY_PACKAGES = 'Pacchetti';
+
+    /**
+     * Ordine dei menu: prima i pacchetti, poi le altre categorie in ordine alfabetico.
+     */
+    public function scopeInMenuOrder(Builder $query): void
+    {
+        $query->orderByRaw('case when category = ? then 0 else 1 end', [self::CATEGORY_PACKAGES])
+            ->orderBy('category');
     }
 
     public function appointments(): HasMany

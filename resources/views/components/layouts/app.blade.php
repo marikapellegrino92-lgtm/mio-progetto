@@ -30,6 +30,7 @@
             </nav>
 
             <div class="sidebar-bottom">
+                <a href="{{ route('booking.create') }}" target="_blank" rel="noopener"><span class="nav-icon">↗</span> Pagina prenotazioni</a>
                 <a href="#"><span class="nav-icon">⚙</span> Impostazioni</a>
                 <div class="profile">
                     <span class="avatar">SM</span>
